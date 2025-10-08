@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Smart Plant Disease Detector</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      padding: 40px 20px;
+      background: linear-gradient(120deg, #d0f0fd, #f9f3e9, #fddde6);
+      background-size: 200% 200%;
+      animation: bgShift 12s ease infinite;
+    }
+
+    @keyframes bgShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    .container {
+      max-width: 800px;
+      margin: auto;
+      background: rgba(255, 255, 255, 0.75);
+      border-radius: 20px;
+      padding: 40px 30px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.1);
+      backdrop-filter: blur(10px);
+      text-align: center;
+    }
+
+    .plant-animation {
+      position: relative;
+      width: 60px;
+      height: 80px;
+      margin: 0 auto 30px auto;
+      animation: bounce 2s ease-in-out infinite;
+    }
+
+    .pot {
+      width: 40px;
+      height: 20px;
+      background: #8d6748;
+      border-radius: 4px 4px 0 0;
+      position: absolute;
+      bottom: 0;
+      left: 10px;
+    }
+
+    .stem {
+      width: 6px;
+      height: 40px;
+      background: #4caf50;
+      position: absolute;
+      bottom: 20px;
+      left: 27px;
+      border-radius: 3px;
+    }
+
+    .leaf {
+      width: 16px;
+      height: 10px;
+      background: #81c784;
+      border-radius: 50%;
+      position: absolute;
+      bottom: 50px;
+    }
+
+    .leaf-left {
+      transform: rotate(-30deg);
+      left: 8px;
+    }
+
+    .leaf-right {
+      transform: rotate(30deg);
+      right: 8px;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    h1 {
+      font-size: 32px;
+      color: #2c3e50;
+      margin-bottom: 10px;
+    }
+
+    p {
+      color: #555;
+      font-size: 16px;
+      margin-bottom: 30px;
+    }
+
+    .upload-area {
+      border: 2px dashed #90caf9;
+      border-radius: 14px;
+      background-color: #f5fbff;
+      padding: 30px;
+      margin: 20px 0;
+      transition: background-color 0.3s ease;
+      cursor: pointer;
+    }
+
+    .upload-area:hover {
+      background-color: #e3f2fd;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    #imagePreview {
+      max-width: 100%;
+      max-height: 300px;
+      display: none;
+      margin: 20px auto;
+      border-radius: 16px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+    }
+
+    button {
+      background: linear-gradient(90deg, #42a5f5, #1e88e5);
+      color: white;
+      border: none;
+      padding: 14px 28px;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 6px 18px rgba(30, 136, 229, 0.4);
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 8px 28px rgba(30, 136, 229, 0.5);
+    }
+
+    button:disabled {
+      background: #ccc;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .loading {
+      display: none;
+      margin: 20px 0;
+    }
+
+    .spinner {
+      width: 30px;
+      height: 30px;
+      border: 4px solid rgba(0,0,0,0.1);
+      border-top: 4px solid #42a5f5;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 10px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .results {
+      margin-top: 30px;
+      text-align: left;
+    }
+
+    .result-card {
+      background-color: #ffffff;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      border-left: 6px solid #ccc;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    }
+
+    .result-healthy {
+      border-left-color: #43a047;
+      background-color: #e8f5e9;
+    }
+
+    .result-disease {
+      border-left-color: #e53935;
+      background-color: #ffebee;
+    }
+
+    .result-card h3 {
+      margin-top: 0;
+      font-size: 20px;
+      color: #2c3e50;
+    }
+
+    .result-card p {
+      margin: 5px 0;
+      color: #444;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="plant-animation">
+      <div class="pot"></div>
+      <div class="stem"></div>
+      <div class="leaf leaf-left"></div>
+      <div class="leaf leaf-right"></div>
+    </div>
+
+    <h1>Smart Plant Disease Detector</h1>
+    <p>Upload an image of a leaf to check its health</p>
+
+    <div class="upload-area" id="uploadArea">
+      <p>Click to select an image or drag & drop here</p>
+      <input type="file" id="imageInput" accept="image/*">
+    </div>
+
+    <img id="imagePreview" alt="Image Preview">
+
+    <div class="loading" id="loadingPlant">
+      <div class="spinner"></div>
+      <p>Analyzing with Plant Disease Model...</p>
+    </div>
+
+    <div class="loading" id="loadingGeneral">
+      <div class="spinner"></div>
+      <p>Analyzing with General Classifier...</p>
+    </div>
+
+    <button id="predictButton" disabled>Predict</button>
+
+    <div class="results" id="resultContainer"></div>
+  </div>
+
+  <script>
+    const uploadArea = document.getElementById('uploadArea');
+    const imageInput = document.getElementById('imageInput');
+    const imagePreview = document.getElementById('imagePreview');
+    const predictButton = document.getElementById('predictButton');
+    const resultContainer = document.getElementById('resultContainer');
+    const loadingPlant = document.getElementById('loadingPlant');
+    const loadingGeneral = document.getElementById('loadingGeneral');
+
+    uploadArea.addEventListener('click', () => imageInput.click());
+    uploadArea.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadArea.style.backgroundColor = '#e3f2fd';
+    });
+    uploadArea.addEventListener('dragleave', () => {
+      uploadArea.style.backgroundColor = '#f5fbff';
+    });
+    uploadArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadArea.style.backgroundColor = '#f5fbff';
+      if (e.dataTransfer.files.length > 0) {
+        imageInput.files = e.dataTransfer.files;
+        displayImagePreview(e.dataTransfer.files[0]);
+        predictButton.disabled = false;
+      }
+    });
+
+    imageInput.addEventListener('change', function () {
+      if (this.files.length > 0) {
+        displayImagePreview(this.files[0]);
+        predictButton.disabled = false;
+      }
+    });
+
+    function displayImagePreview(file) {
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        imagePreview.src = e.target.result;
+        imagePreview.style.display = 'block';
+        resultContainer.innerHTML = '';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    predictButton.addEventListener('click', async function () {
+      const file = imageInput.files[0];
+      if (!file) return;
+
+      loadingPlant.style.display = 'block';
+      loadingGeneral.style.display = 'none';
+      resultContainer.innerHTML = '';
+      predictButton.disabled = true;
+
+      const formDataPlant = new FormData();
+      formDataPlant.append('image', file);
+
+      try {
+        const plantRes = await fetch('http://localhost:5001/predict', {
+          method: 'POST',
+          body: formDataPlant
+        });
+        const plantData = await plantRes.json();
+        loadingPlant.style.display = 'none';
+
+        const plantPrediction = plantData.prediction || plantData.error;
+        const isHealthy = plantPrediction && plantPrediction.toLowerCase() === 'healthy';
+        const emoji = isHealthy ? '✅' : '⚠️';
+
+        resultContainer.innerHTML +=
+          '<div class="result-card ' + (isHealthy ? 'result-healthy' : 'result-disease') + '">' +
+          '<h3>Plant Disease Model</h3>' +
+          '<p><strong>Prediction:</strong> ' + emoji + ' ' + plantPrediction + '</p>' +
+          '</div>';
+
+        if (!isHealthy) {
+          loadingGeneral.style.display = 'block';
+
+          const formDataGeneral = new FormData();
+          formDataGeneral.append('file', file);
+          const generalRes = await fetch('http://localhost:5000/predict', {
+            method: 'POST',
+            body: formDataGeneral
+          });
+          const generalData = await generalRes.json();
+          loadingGeneral.style.display = 'none';
+
+          resultContainer.innerHTML +=
+            '<div class="result-card">' +
+            '<h3>General Classifier 🔍</h3>' +
+            '<p><strong>Prediction:</strong> ' + (generalData.prediction || generalData.error) + '</p>' +
+            (generalData.confidence ? '<p><strong>Confidence:</strong> ' + generalData.confidence.toFixed(2) + '%</p>' : '') +
+            '</div>';
+        }
+
+      } catch (error) {
+        loadingPlant.style.display = 'none';
+        loadingGeneral.style.display = 'none';
+        resultContainer.innerHTML = '<div class="result-card result-disease"><p>Error connecting to models.</p></div>';
+      } finally {
+        predictButton.disabled = false;
+      }
+    });
+  </script>
+
+</body>
+</html>

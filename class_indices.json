@@ -1,0 +1,45 @@
+{
+    "0": "Healthy",
+    
+    "1": "Apple Scab",
+    "2": "Apple Black Rot",
+    "3": "Apple Rust",
+    "4": "Apple Healthy",
+
+    "5": "Cherry Powdery Mildew",
+    "6": "Cherry Healthy",
+
+    "7": "Grape Black Rot",
+    "8": "Grape Esca (Black Measles)",
+    "9": "Grape Leaf Blight",
+    "10": "Grape Healthy",
+
+    "11": "Corn Cercospora Leaf Spot (Gray Leaf Spot)",
+    "12": "Corn Common Rust",
+    "13": "Corn Northern Leaf Blight",
+    "14": "Corn Healthy",
+
+    "15": "Peach Bacterial Spot",
+    "16": "Peach Healthy",
+
+    "17": "Bell Pepper Bacterial Spot",
+    "18": "Bell Pepper Healthy",
+
+    "19": "Potato Early Blight",
+    "20": "Potato Late Blight",
+    "21": "Potato Healthy",
+
+    "22": "Strawberry Leaf Scorch",
+    "23": "Strawberry Healthy",
+
+    "24": "Tomato Bacterial Spot",
+    "25": "Tomato Early Blight",
+    "26": "Tomato Late Blight",
+    "27": "Tomato Leaf Mold",
+    "28": "Tomato Septoria Leaf Spot",
+    "29": "Tomato Spider Mites",
+    "30": "Tomato Target Spot",
+    "31": "Tomato Yellow Leaf Curl Virus",
+    "32": "Tomato Mosaic Virus",
+    "33": "Tomato Healthy"
+}
